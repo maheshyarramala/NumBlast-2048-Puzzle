@@ -1,0 +1,6 @@
+{
+  "name": "NumBlast: 2048 Puzzle",
+  "description": "A cosmic sliding-tile number puzzle game with 3x3 to 6x6 boards, dynamic merge celebrations, and animated Hammer, Swap, and Undo power-ups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

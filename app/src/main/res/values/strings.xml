@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">NumBlast: 2048 Puzzle</string>
+    <string name="score_label">Score</string>
+    <string name="status_won_heading">You won!</string>
+    <string name="status_lost_heading">Game over!</string>
+    <string name="action_play_again">Play again</string>
+    <string name="action_continue">Keep playing</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="hint_controls_goal">Reach %1$d! Swipe or use arrow keys</string>
+    <string name="tool_hammer">Hammer</string>
+    <string name="tool_hammer_hint">Tap a block to smash it</string>
+    <string name="tool_swap">Swap</string>
+    <string name="tool_swap_hint">Select two blocks to swap</string>
+    <string name="tool_swap_second">Select second block</string>
+    <string name="tool_undo">Undo</string>
+    <string name="tool_restart">Restart</string>
+    <string name="cd_game_board">NumBlast game board</string>
+    <string name="cd_coins_badge">Coins balance</string>
+    <string name="cd_best_badge">Best score</string>
+    <string name="cd_crown">Highest tile crown</string>
+    <string name="dialog_restart_title">Restart game?</string>
+    <string name="dialog_restart_body">Your current board progress will be reset.</string>
+    <string name="dialog_restart_confirm">Restart</string>
+    <string name="dialog_not_enough_coins">Merge more blocks to earn coins!</string>
+</resources>
