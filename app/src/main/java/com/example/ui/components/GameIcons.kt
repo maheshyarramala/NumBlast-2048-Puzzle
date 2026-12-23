@@ -358,3 +358,149 @@ fun RestartToolIcon(modifier: Modifier = Modifier) {
         )
     }
 }
+
+@Composable
+fun SoundIcon(enabled: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val tint = if (enabled) Color(0xFF25F2CE) else Color(0xFF948AB8)
+
+        // Speaker cone
+        val speaker = Path().apply {
+            moveTo(w * 0.14f, h * 0.38f)
+            lineTo(w * 0.32f, h * 0.38f)
+            lineTo(w * 0.54f, h * 0.18f)
+            lineTo(w * 0.54f, h * 0.82f)
+            lineTo(w * 0.32f, h * 0.62f)
+            lineTo(w * 0.14f, h * 0.62f)
+            close()
+        }
+        drawPath(speaker, color = tint)
+
+        if (enabled) {
+            drawArc(
+                color = tint,
+                startAngle = -48f,
+                sweepAngle = 96f,
+                useCenter = false,
+                topLeft = Offset(w * 0.48f, h * 0.30f),
+                size = Size(w * 0.24f, h * 0.40f),
+                style = Stroke(width = w * 0.09f, cap = StrokeCap.Round),
+            )
+            drawArc(
+                color = tint.copy(alpha = 0.72f),
+                startAngle = -52f,
+                sweepAngle = 104f,
+                useCenter = false,
+                topLeft = Offset(w * 0.52f, h * 0.16f),
+                size = Size(w * 0.36f, h * 0.68f),
+                style = Stroke(width = w * 0.085f, cap = StrokeCap.Round),
+            )
+        } else {
+            // Muted diagonal slash
+            drawLine(
+                color = Color(0xFFFF6B57),
+                start = Offset(w * 0.64f, h * 0.34f),
+                end = Offset(w * 0.88f, h * 0.66f),
+                strokeWidth = w * 0.10f,
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = Color(0xFFFF6B57),
+                start = Offset(w * 0.88f, h * 0.34f),
+                end = Offset(w * 0.64f, h * 0.66f),
+                strokeWidth = w * 0.10f,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
+fun HapticsIcon(enabled: Boolean, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val tint = if (enabled) Color(0xFFFFD036) else Color(0xFF948AB8)
+
+        // Phone body
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.33f, h * 0.18f),
+            size = Size(w * 0.34f, h * 0.64f),
+            cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
+            style = Stroke(width = w * 0.09f),
+        )
+        // Small screen bar
+        drawRoundRect(
+            color = tint.copy(alpha = 0.7f),
+            topLeft = Offset(w * 0.43f, h * 0.66f),
+            size = Size(w * 0.14f, h * 0.06f),
+            cornerRadius = CornerRadius(w * 0.03f, w * 0.03f),
+        )
+
+        if (enabled) {
+            // Left & right vibration zig-waves
+            val leftWave = Path().apply {
+                moveTo(w * 0.20f, h * 0.28f)
+                lineTo(w * 0.12f, h * 0.40f)
+                lineTo(w * 0.20f, h * 0.50f)
+                lineTo(w * 0.12f, h * 0.60f)
+                lineTo(w * 0.20f, h * 0.72f)
+            }
+            drawPath(
+                leftWave,
+                color = tint,
+                style = Stroke(width = w * 0.075f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            val rightWave = Path().apply {
+                moveTo(w * 0.80f, h * 0.28f)
+                lineTo(w * 0.88f, h * 0.40f)
+                lineTo(w * 0.80f, h * 0.50f)
+                lineTo(w * 0.88f, h * 0.60f)
+                lineTo(w * 0.80f, h * 0.72f)
+            }
+            drawPath(
+                rightWave,
+                color = tint,
+                style = Stroke(width = w * 0.075f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        } else {
+            drawLine(
+                color = Color(0xFFFF6B57),
+                start = Offset(w * 0.18f, h * 0.82f),
+                end = Offset(w * 0.82f, h * 0.18f),
+                strokeWidth = w * 0.095f,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
+fun StatsChartIcon(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        // Three rising bars with jewel colors
+        drawRoundRect(
+            color = Color(0xFF25F2CE),
+            topLeft = Offset(w * 0.12f, h * 0.50f),
+            size = Size(w * 0.20f, h * 0.36f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+        )
+        drawRoundRect(
+            color = Color(0xFFFFD036),
+            topLeft = Offset(w * 0.40f, h * 0.18f),
+            size = Size(w * 0.20f, h * 0.68f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+        )
+        drawRoundRect(
+            color = Color(0xFFEC4899),
+            topLeft = Offset(w * 0.68f, h * 0.34f),
+            size = Size(w * 0.20f, h * 0.52f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
+        )
+    }
+}

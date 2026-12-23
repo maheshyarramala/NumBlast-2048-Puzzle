@@ -22,4 +22,21 @@
     <string name="dialog_restart_body">Your current board progress will be reset.</string>
     <string name="dialog_restart_confirm">Restart</string>
     <string name="dialog_not_enough_coins">Merge more blocks to earn coins!</string>
+    <string name="label_moves_count">Moves %1$d</string>
+    <string name="cd_sound_on">Sound effects on. Tap to mute</string>
+    <string name="cd_sound_off">Sound effects muted. Tap to unmute</string>
+    <string name="cd_haptics_on">Haptics on. Tap to turn off</string>
+    <string name="cd_haptics_off">Haptics off. Tap to turn on</string>
+    <string name="cd_open_stats">Open game stats and audio settings</string>
+    <string name="stats_dialog_title">Stats &amp; Audio</string>
+    <string name="stats_best_score">Best score</string>
+    <string name="stats_highest_tile">Highest tile</string>
+    <string name="stats_games_played">Games played</string>
+    <string name="stats_total_moves">Total moves</string>
+    <string name="stats_current_moves">Current game: %1$d</string>
+    <string name="setting_sound_title">Sound effects</string>
+    <string name="setting_sound_desc">Slide, merge, hammer &amp; fanfare</string>
+    <string name="setting_haptics_title">Haptics</string>
+    <string name="setting_haptics_desc">Touch feedback on moves &amp; merges</string>
+    <string name="action_done">Done</string>
 </resources>

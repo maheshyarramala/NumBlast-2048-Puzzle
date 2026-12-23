@@ -57,6 +57,7 @@ fun TopGameHud(
     score: Int,
     bestScore: Int,
     scoreBumpToken: Long,
+    onBestClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scoreScale = remember { Animatable(1f) }
@@ -116,12 +117,14 @@ fun TopGameHud(
             )
         }
 
-        // Best Score Trophy Pill
+        // Best Score Trophy Pill (opens Stats & Audio)
         Row(
             modifier = Modifier
+                .minimumInteractiveComponentSize()
                 .clip(RoundedCornerShape(50))
                 .background(GameColors.HudPillBg)
                 .border(1.5.dp, GameColors.HudPillBorder, RoundedCornerShape(50))
+                .clickable(onClick = onBestClick)
                 .padding(horizontal = 10.dp, vertical = 6.dp)
                 .semantics { contentDescription = bestCd }
                 .testTag("best_pill"),
@@ -138,6 +141,107 @@ fun TopGameHud(
             Spacer(modifier = Modifier.width(6.dp))
             TrophyIcon(modifier = Modifier.size(22.dp))
         }
+    }
+}
+
+@Composable
+fun GameQuickControlsRow(
+    moves: Int,
+    soundEnabled: Boolean,
+    hapticsEnabled: Boolean,
+    onToggleSound: () -> Unit,
+    onToggleHaptics: () -> Unit,
+    onOpenStats: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val soundCd = stringResource(if (soundEnabled) R.string.cd_sound_on else R.string.cd_sound_off)
+    val hapticsCd = stringResource(if (hapticsEnabled) R.string.cd_haptics_on else R.string.cd_haptics_off)
+    val statsCd = stringResource(R.string.cd_open_stats)
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        // Live move count pill
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(GameColors.HudPillBg)
+                .border(1.dp, GameColors.HudPillBorder, RoundedCornerShape(50))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .testTag("moves_counter_pill"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.label_moves_count, moves),
+                fontFamily = FredokaFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = GameColors.TextSecondary,
+                maxLines = 1,
+            )
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            QuickControlIconButton(
+                active = soundEnabled,
+                contentDesc = soundCd,
+                testTag = "quick_mute_button",
+                onClick = onToggleSound,
+            ) {
+                SoundIcon(enabled = soundEnabled, modifier = Modifier.size(20.dp))
+            }
+
+            QuickControlIconButton(
+                active = hapticsEnabled,
+                contentDesc = hapticsCd,
+                testTag = "quick_haptics_button",
+                onClick = onToggleHaptics,
+            ) {
+                HapticsIcon(enabled = hapticsEnabled, modifier = Modifier.size(20.dp))
+            }
+
+            QuickControlIconButton(
+                active = true,
+                contentDesc = statsCd,
+                testTag = "open_stats_button",
+                onClick = onOpenStats,
+            ) {
+                StatsChartIcon(modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickControlIconButton(
+    active: Boolean,
+    contentDesc: String,
+    testTag: String,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .minimumInteractiveComponentSize()
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(GameColors.HudPillBg)
+            .border(
+                width = 1.5.dp,
+                color = if (active) GameColors.HudPillBorder else GameColors.EmptyCellBorder,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick)
+            .semantics { contentDescription = contentDesc }
+            .testTag(testTag),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon()
     }
 }
 
@@ -266,6 +370,7 @@ fun BottomPowerUpDock(
     coins: Int,
     activeTool: ActiveTool,
     canUndo: Boolean,
+    undoCount: Int,
     isAnimatingTool: Boolean,
     onHammerClick: () -> Unit,
     onSwapClick: () -> Unit,
@@ -314,6 +419,7 @@ fun BottomPowerUpDock(
             isActive = false,
             enabled = !isAnimatingTool && canUndo,
             affordable = coins >= GameConstants.UNDO_COST && canUndo,
+            badgeCount = undoCount,
             testTag = "tool_undo_button",
             onClick = onUndoClick,
         ) {
@@ -343,6 +449,7 @@ private fun DockToolButton(
     affordable: Boolean,
     testTag: String,
     onClick: () -> Unit,
+    badgeCount: Int = 0,
     icon: @Composable () -> Unit,
 ) {
     val bgColor = when {
@@ -364,15 +471,37 @@ private fun DockToolButton(
             .testTag(testTag)
             .graphicsLayer { alpha = if (affordable || isActive) 1f else 0.55f },
     ) {
-        Box(
-            modifier = Modifier
-                .size(54.dp)
-                .clip(CircleShape)
-                .background(bgColor)
-                .border(if (isActive) 3.dp else 1.5.dp, borderColor, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            icon()
+        Box(contentAlignment = Alignment.TopEnd) {
+            Box(
+                modifier = Modifier
+                    .size(54.dp)
+                    .clip(CircleShape)
+                    .background(bgColor)
+                    .border(if (isActive) 3.dp else 1.5.dp, borderColor, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                icon()
+            }
+            if (badgeCount > 0) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color(0xFF7E22CE))
+                        .border(1.5.dp, GameColors.DockBg, CircleShape)
+                        .padding(horizontal = 5.dp, vertical = 1.dp)
+                        .testTag("undo_count_badge"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = badgeCount.toString(),
+                        fontFamily = FredokaFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 10.sp,
+                        color = Color.White,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
         Spacer(modifier = Modifier.height(3.dp))
         if (cost != null) {

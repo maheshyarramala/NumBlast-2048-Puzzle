@@ -27,9 +27,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -54,6 +58,8 @@ import com.example.ui.components.BoardSizeSelector
 import com.example.ui.components.BottomPowerUpDock
 import com.example.ui.components.CosmicBackdrop
 import com.example.ui.components.GameBoard
+import com.example.ui.components.GameQuickControlsRow
+import com.example.ui.components.StatsAndAudioDialog
 import com.example.ui.components.TopGameHud
 import com.example.ui.theme.FredokaFontFamily
 import com.example.ui.theme.GameColors
@@ -81,9 +87,22 @@ private fun TwentyFortyEightApp(viewModel: GameViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val focusRequester = remember { FocusRequester() }
     val notEnoughCoinsMsg = stringResource(R.string.dialog_not_enough_coins)
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                viewModel.persistCurrentGame()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        runCatching { focusRequester.requestFocus() }
     }
 
     LaunchedEffect(uiState.coinToastId) {
@@ -135,11 +154,21 @@ private fun TwentyFortyEightApp(viewModel: GameViewModel = viewModel()) {
                     score = uiState.boardState.score,
                     bestScore = uiState.bestScore,
                     scoreBumpToken = uiState.scoreBumpToken,
+                    onBestClick = viewModel::openStatsDialog,
                 )
                 BoardSizeSelector(
                     selectedSize = uiState.boardSize,
                     onSelectSize = viewModel::selectBoardSize,
                     modifier = Modifier.fillMaxWidth(0.92f),
+                )
+                GameQuickControlsRow(
+                    moves = uiState.currentMoves,
+                    soundEnabled = uiState.soundEnabled,
+                    hapticsEnabled = uiState.hapticsEnabled,
+                    onToggleSound = viewModel::toggleSound,
+                    onToggleHaptics = viewModel::toggleHaptics,
+                    onOpenStats = viewModel::openStatsDialog,
+                    modifier = Modifier.fillMaxWidth(0.96f),
                 )
             }
 
@@ -184,6 +213,7 @@ private fun TwentyFortyEightApp(viewModel: GameViewModel = viewModel()) {
                 coins = uiState.coins,
                 activeTool = uiState.activeTool,
                 canUndo = uiState.canUndo,
+                undoCount = uiState.undoCount,
                 isAnimatingTool = uiState.isAnimatingTool,
                 onHammerClick = { viewModel.toggleTool(ActiveTool.HAMMER) },
                 onSwapClick = { viewModel.toggleTool(ActiveTool.SWAP) },
@@ -249,6 +279,18 @@ private fun TwentyFortyEightApp(viewModel: GameViewModel = viewModel()) {
                         )
                     }
                 },
+            )
+        }
+
+        if (uiState.showStatsDialog) {
+            StatsAndAudioDialog(
+                initialSize = uiState.boardSize,
+                allStats = uiState.allStats,
+                soundEnabled = uiState.soundEnabled,
+                hapticsEnabled = uiState.hapticsEnabled,
+                onToggleSound = viewModel::toggleSound,
+                onToggleHaptics = viewModel::toggleHaptics,
+                onDismiss = viewModel::dismissStatsDialog,
             )
         }
     }

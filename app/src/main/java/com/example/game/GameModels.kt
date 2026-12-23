@@ -90,12 +90,21 @@ data class SwapEffect(
     val secondValue: Int,
 )
 
+data class BoardStats(
+    val gamesPlayed: Int = 0,
+    val totalMoves: Int = 0,
+    val currentMoves: Int = 0,
+    val highestTile: Int = 0,
+    val bestScore: Int = 0,
+)
+
 data class UndoSnapshot(
     val size: Int,
     val board: List<List<String?>>,
     val tiles: Map<String, Tile>,
     val tilesByIds: List<String>,
     val score: Int,
+    val moveCount: Int = 0,
 )
 
 data class BoardState(
@@ -123,8 +132,14 @@ data class GameUiState(
     val activeTool: ActiveTool = ActiveTool.NONE,
     val swapSelection: GridPos? = null,
     val canUndo: Boolean = false,
+    val undoCount: Int = 0,
     val hasContinuedAfterWin: Boolean = false,
     val showRestartDialog: Boolean = false,
+    val showStatsDialog: Boolean = false,
+    val soundEnabled: Boolean = true,
+    val hapticsEnabled: Boolean = true,
+    val currentMoves: Int = 0,
+    val allStats: Map<BoardSizeOption, BoardStats> = emptyMap(),
     val coinToastId: Long = 0L,
     val scoreBumpToken: Long = 0L,
     val shakeToken: Long = 0L,
@@ -136,7 +151,9 @@ data class GameUiState(
     val isAnimatingTool: Boolean = false,
 ) {
     val visibleTiles: List<Tile>
-        get() = boardState.tilesByIds.mapNotNull { boardState.tiles[it] }
+        get() = boardState.tilesByIds
+            .distinct()
+            .mapNotNull { boardState.tiles[it] }
 
     val highestTileValue: Int
         get() = boardState.tiles.values.maxOfOrNull { it.value } ?: 0
@@ -144,7 +161,9 @@ data class GameUiState(
     val highestTileId: String?
         get() {
             val top = boardState.tiles.values
-                .filter { tile -> boardState.board[tile.position.y][tile.position.x] == tile.id }
+                .filter { tile ->
+                    boardState.board.getOrNull(tile.position.y)?.getOrNull(tile.position.x) == tile.id
+                }
                 .maxByOrNull { it.value }
             return if (top != null && top.value >= 8) top.id else null
         }

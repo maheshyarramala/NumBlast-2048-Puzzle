@@ -258,12 +258,13 @@ object GameReducer {
         return GameStatus.LOST
     }
 
-    fun snapshot(state: BoardState): UndoSnapshot = UndoSnapshot(
+    fun snapshot(state: BoardState, moveCount: Int = 0): UndoSnapshot = UndoSnapshot(
         size = state.size,
         board = state.board.map { it.toList() },
         tiles = state.tiles.mapValues { (_, tile) -> tile.copy(isNew = false, justMerged = false) },
         tilesByIds = state.tilesByIds.toList(),
         score = state.score,
+        moveCount = moveCount,
     )
 
     fun tileCount(state: BoardState): Int = state.board.sumOf { row -> row.count { it != null } }

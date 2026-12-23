@@ -88,6 +88,7 @@ fun CosmicBackdrop(modifier: Modifier = Modifier) {
     )
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         drawRect(
             brush = Brush.verticalGradient(
                 listOf(GameColors.BgTop, GameColors.BgMid, GameColors.BgBottom),
@@ -153,7 +154,7 @@ private fun SlideTrailItem(
     val palette = tilePaletteFor(trail.value)
     Canvas(modifier = modifier.fillMaxSize()) {
         val alpha = alphaAnim.value
-        if (alpha <= 0.01f) return@Canvas
+        if (alpha <= 0.01f || cellSizePx <= 0f) return@Canvas
         val step = cellSizePx + gapPx
         val fx = boardPaddingPx + trail.from.x * step
         val fy = boardPaddingPx + trail.from.y * step
@@ -232,7 +233,7 @@ private fun SingleMergeBurst(
 
     Canvas(modifier = modifier.fillMaxSize()) {
         val p = progress.value
-        if (p >= 1f) return@Canvas
+        if (p >= 1f || cellSizePx <= 0f) return@Canvas
         val inv = 1f - p
 
         // Expanding radial shockwave ring
@@ -412,6 +413,7 @@ fun HammerSmashOverlay(
     val ty = boardPaddingPx + effect.target.y * step + cellSizePx / 2f
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        if (cellSizePx <= 0f || boardSizePx <= 0f) return@Canvas
         val startX = boardSizePx * 0.16f
         val startY = boardSizePx * 1.12f
         val p = swing.value
@@ -529,7 +531,7 @@ fun SwapArcsOverlay(
     Canvas(modifier = modifier.fillMaxSize()) {
         val p = progress.value
         val alpha = sin(p * PI).toFloat().coerceIn(0f, 1f)
-        if (alpha <= 0.02f) return@Canvas
+        if (alpha <= 0.02f || cellSizePx <= 0f) return@Canvas
 
         val midX = (x1 + x2) / 2f
         val midY = (y1 + y2) / 2f

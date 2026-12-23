@@ -108,7 +108,8 @@ fun GameBoard(
         contentAlignment = Alignment.Center,
     ) {
         val boardSize = minOf(maxWidth, maxHeight)
-        val gridCount = uiState.boardState.size
+        if (boardSize <= 24.dp) return@BoxWithConstraints
+        val gridCount = uiState.boardState.size.coerceAtLeast(1)
         val boardPadding = when {
             gridCount >= 6 -> 6.dp
             gridCount == 5 -> 7.dp
@@ -124,7 +125,8 @@ fun GameBoard(
             gridCount == 5 -> 10.dp
             else -> 12.dp
         }
-        val cellSize = (boardSize - boardPadding * 2 - cellGap * (gridCount - 1)) / gridCount
+        val cellSize = ((boardSize - boardPadding * 2 - cellGap * (gridCount - 1)) / gridCount)
+            .coerceAtLeast(12.dp)
 
         val density = LocalDensity.current
         val cellSizePx = with(density) { cellSize.toPx() }
